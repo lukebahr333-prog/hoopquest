@@ -49,8 +49,8 @@ export default function LoginScreen() {
         <ScrollView contentContainerStyle={styles.scrollContent} keyboardShouldPersistTaps="handled">
           <View style={styles.logoArea}>
             <Text style={styles.logoIcon}>🏀</Text>
-            <Text style={styles.logoText}>CourtQuest AI</Text>
-            <Text style={styles.tagline}>Your personal basketball coach</Text>
+            <Text style={styles.logoText}>Iso</Text>
+            <Text style={styles.tagline}>Your AI basketball trainer</Text>
           </View>
 
           <View style={styles.form}>

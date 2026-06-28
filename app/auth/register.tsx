@@ -57,7 +57,7 @@ export default function RegisterScreen() {
         <ScrollView contentContainerStyle={styles.scrollContent} keyboardShouldPersistTaps="handled">
           <View style={styles.logoArea}>
             <Text style={styles.logoIcon}>🏀</Text>
-            <Text style={styles.logoText}>CourtQuest AI</Text>
+            <Text style={styles.logoText}>Iso</Text>
             <Text style={styles.tagline}>Start your basketball journey</Text>
           </View>
 

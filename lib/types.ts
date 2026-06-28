@@ -1,5 +1,5 @@
 /**
- * CourtQuest AI - TypeScript Interfaces matching backend schema
+ * Iso - TypeScript Interfaces matching backend schema
  */
 
 export interface User {

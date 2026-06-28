@@ -1,5 +1,5 @@
 /**
- * CourtQuest AI - Dark Mode Basketball-Themed Design System
+ * Iso - Dark Mode Basketball-Themed Design System
  */
 
 export const Colors = {

@@ -1,5 +1,5 @@
 /**
- * CourtQuest AI - Authentication & Token Storage
+ * Iso - Authentication & Token Storage
  */
 
 import * as SecureStore from 'expo-secure-store';

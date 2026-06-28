@@ -1,9 +1,10 @@
 /**
  * Dashboard Screen - Connected to Backend
  */
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useState, useCallback } from 'react';
 import { View, Text, ScrollView, StyleSheet, TouchableOpacity, ActivityIndicator, RefreshControl } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
+import { useRouter } from 'expo-router';
 import { Colors, BorderRadius, Spacing, Typography, Shadows } from '../../lib/colors';
 import XpBar from '../../components/XpBar';
 import Avatar from '../../components/Avatar';
@@ -14,21 +15,36 @@ import { DashboardSkeleton } from '../../components/LoadingSkeleton';
 import { api, ApiClientError } from '../../lib/api';
 import { User, Workout, getLevelTitle } from '../../lib/types';
 
+interface Challenge {
+  id: string;
+  title: string;
+  description: string;
+  xp_reward: number;
+  coins_reward: number;
+  progress: number | null;
+  completed: boolean | null;
+  end_date: string;
+}
+
 export default function DashboardScreen() {
+  const router = useRouter();
   const [user, setUser] = useState<User | null>(null);
   const [todayWorkout, setTodayWorkout] = useState<Workout | null>(null);
+  const [challenges, setChallenges] = useState<Challenge[]>([]);
   const [loading, setLoading] = useState(true);
   const [refreshing, setRefreshing] = useState(false);
   const [error, setError] = useState('');
 
-  const fetchData = async () => {
+  const fetchData = useCallback(async () => {
     try {
-      const [profile, workout] = await Promise.all([
+      const [profile, workout, chals] = await Promise.all([
         api.getProfile(),
         api.getTodayWorkout().catch(() => null),
+        api.getChallenges().catch(() => []),
       ]);
       setUser(profile);
       if (workout) setTodayWorkout(workout);
+      if (chals) setChallenges(chals);
     } catch (err) {
       if (err instanceof ApiClientError) {
         setError(err.message);
@@ -37,7 +53,7 @@ export default function DashboardScreen() {
       setLoading(false);
       setRefreshing(false);
     }
-  };
+  }, []);
 
   useEffect(() => {
     fetchData();
@@ -136,11 +152,11 @@ export default function DashboardScreen() {
           <Text style={styles.sectionTitle}>Quick Actions</Text>
         </View>
         <View style={styles.quickActions}>
-          <TouchableOpacity style={styles.actionCard}>
-            <Text style={styles.actionIcon}>🎯</Text>
-            <Text style={styles.actionText}>Daily Challenge</Text>
+          <TouchableOpacity style={styles.actionCard} onPress={() => router.push('/shop')}>
+            <Text style={styles.actionIcon}>🛒</Text>
+            <Text style={styles.actionText}>Shop</Text>
           </TouchableOpacity>
-          <TouchableOpacity style={styles.actionCard}>
+          <TouchableOpacity style={styles.actionCard} onPress={() => router.push('/(tabs)/workout')}>
             <Text style={styles.actionIcon}>📊</Text>
             <Text style={styles.actionText}>My Progress</Text>
           </TouchableOpacity>
@@ -153,6 +169,40 @@ export default function DashboardScreen() {
             <Text style={styles.actionText}>Pick-up Games</Text>
           </TouchableOpacity>
         </View>
+
+        {/* Daily Quests */}
+        {challenges.length > 0 && (
+          <>
+            <View style={styles.sectionHeader}>
+              <Text style={styles.sectionTitle}>Active Challenges</Text>
+              <Text style={styles.seeAllText}>{challenges.filter(c => c.completed).length}/{challenges.length}</Text>
+            </View>
+            {challenges.map((chal) => {
+              const progress = chal.progress || 0;
+              const isCompleted = chal.completed;
+              return (
+                <View key={chal.id} style={[styles.questCard, isCompleted && styles.questCompleted]}>
+                  <View style={styles.questInfo}>
+                    <Text style={styles.questTitle}>{chal.title}</Text>
+                    <Text style={styles.questDesc}>{chal.description}</Text>
+                    <Text style={styles.questReward}>+{chal.xp_reward} XP · +{chal.coins_reward} 🪙</Text>
+                  </View>
+                  <View style={styles.questProgressWrap}>
+                    <View style={styles.questProgressTrack}>
+                      <View style={[styles.questProgressFill, { width: '30%' }]} />
+                    </View>
+                    <Text style={styles.questEnds}>Ends {new Date(chal.end_date).toLocaleDateString()}</Text>
+                  </View>
+                  {isCompleted && (
+                    <View style={styles.questCheckWrap}>
+                      <Text style={styles.questCheck}>✓</Text>
+                    </View>
+                  )}
+                </View>
+              );
+            })}
+          </>
+        )}
       </ScrollView>
     </SafeAreaView>
   );
@@ -260,4 +310,23 @@ const styles = StyleSheet.create({
   },
   actionIcon: { fontSize: 28, marginBottom: Spacing.xs },
   actionText: { ...Typography.caption, color: Colors.text, fontWeight: '600' },
+  questCard: {
+    backgroundColor: Colors.surface,
+    borderRadius: BorderRadius.lg,
+    padding: Spacing.md,
+    marginBottom: Spacing.sm,
+    borderWidth: 1,
+    borderColor: Colors.border,
+  },
+  questCompleted: { borderColor: Colors.success + '40', opacity: 0.8 },
+  questInfo: { marginBottom: Spacing.sm },
+  questTitle: { ...Typography.label, color: Colors.text, marginBottom: 2 },
+  questDesc: { ...Typography.caption, color: Colors.textSecondary, marginBottom: 2 },
+  questReward: { ...Typography.caption, color: Colors.xp, fontWeight: '600' },
+  questProgressWrap: { flexDirection: 'row', alignItems: 'center', gap: Spacing.sm },
+  questProgressTrack: { flex: 1, height: 6, backgroundColor: Colors.surfaceLight, borderRadius: 3 },
+  questProgressFill: { height: '100%', backgroundColor: Colors.primary, borderRadius: 3 },
+  questEnds: { ...Typography.caption, color: Colors.textTertiary, fontSize: 10 },
+  questCheckWrap: { position: 'absolute', top: Spacing.md, right: Spacing.md },
+  questCheck: { fontSize: 20, color: Colors.success, fontWeight: '700' },
 });

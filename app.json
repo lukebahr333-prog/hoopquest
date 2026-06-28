@@ -1,18 +1,18 @@
 {
   "expo": {
-    "name": "CourtQuest AI",
-    "slug": "courtquest-ai",
+    "name": "Iso",
+    "slug": "iso-trainer",
     "version": "1.0.0",
     "orientation": "portrait",
     "icon": "./assets/icon.png",
     "userInterfaceStyle": "dark",
-    "scheme": "courtquest",
+    "scheme": "iso",
     "ios": {
       "supportsTablet": true,
-      "bundleIdentifier": "com.courtquestai.app",
+      "bundleIdentifier": "com.iso.app",
       "infoPlist": {
-        "NSLocationWhenInUseUsageDescription": "CourtQuest AI uses your location to find nearby pickup games.",
-        "NSPhotoLibraryUsageDescription": "Allow CourtQuest AI to access your photos for AI video analysis."
+        "NSLocationWhenInUseUsageDescription": "Iso uses your location to find nearby pickup games.",
+        "NSPhotoLibraryUsageDescription": "Allow Iso to access your photos for AI video analysis."
       }
     },
     "android": {
@@ -23,7 +23,7 @@
         "monochromeImage": "./assets/android-icon-monochrome.png"
       },
       "predictiveBackGestureEnabled": false,
-      "package": "com.courtquestai.app",
+      "package": "com.iso.app",
       "permissions": ["ACCESS_FINE_LOCATION", "ACCESS_COARSE_LOCATION"]
     },
     "web": {

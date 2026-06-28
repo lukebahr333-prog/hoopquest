@@ -50,6 +50,7 @@ export default function RootLayout() {
         <Stack.Screen name="premium" options={{ headerShown: false }} />
         <Stack.Screen name="video-analysis" options={{ headerShown: false }} />
         <Stack.Screen name="pick-up-games" options={{ headerShown: false }} />
+        <Stack.Screen name="shop" options={{ headerShown: false, presentation: 'modal' }} />
       </Stack>
     </SafeAreaProvider>
   );

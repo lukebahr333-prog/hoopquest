@@ -1,5 +1,5 @@
 /**
- * CourtQuest AI - API Client Layer
+ * Iso - API Client Layer
  */
 
 import { getToken } from './auth';
@@ -97,45 +97,45 @@ class ApiClient {
 
   // Workouts
   async getTodayWorkout() {
-    return this.request<import('./types').Workout>('/workouts/today');
+    return this.request<any>('/workouts/today');
   }
 
   async generateWorkout() {
-    return this.request<import('./types').WorkoutPlan>('/workouts/generate', {
+    return this.request<any>('/workouts/generate', {
       method: 'POST',
     });
   }
 
-  async completeWorkout(workoutId: string, results: { drill_id: string; reps: number; sets: number }[]) {
-    return this.request<{ xp_earned: number; coins_earned: number; level_up?: boolean }>('/workouts/complete', {
+  async completeWorkout(workoutId: string) {
+    return this.request<{ message: string; xp_earned: number; coins_earned: number; level_up?: boolean; level?: number; streak?: number; new_streak?: boolean }>('/workouts/complete', {
       method: 'POST',
-      body: { workout_id: workoutId, results },
+      body: { workoutId },
     });
   }
 
   async getWorkoutHistory() {
-    return this.request<import('./types').WorkoutHistory[]>('/workouts/history');
+    return this.request<any[]>('/workouts/history');
   }
 
   // Skill Trees
   async getSkillTrees() {
-    return this.request<import('./types').SkillTree[]>('/skill-trees');
+    return this.request<any[]>('/skill-trees');
   }
 
-  async unlockSkillNode(skillTreeId: string, nodeId: string) {
-    return this.request<import('./types').SkillTree>('/skill-trees/unlock', {
-      method: 'PUT',
-      body: { skill_tree_id: skillTreeId, node_id: nodeId },
+  async unlockSkillNode(category: string, nodeId: string) {
+    return this.request<any>('/skill-trees/unlock', {
+      method: 'POST',
+      body: { category, nodeId },
     });
   }
 
   // Challenges
   async getChallenges() {
-    return this.request<import('./types').Challenge[]>('/challenges');
+    return this.request<any[]>('/challenges');
   }
 
   async updateChallengeProgress(challengeId: string, progress: number) {
-    return this.request<import('./types').UserChallenge>('/challenges/progress', {
+    return this.request<any>('/challenges/progress', {
       method: 'POST',
       body: { challenge_id: challengeId, progress },
     });
@@ -143,12 +143,12 @@ class ApiClient {
 
   // Leaderboard
   async getLeaderboard(type: 'global' | 'friends' = 'global') {
-    return this.request<import('./types').LeaderboardEntry[]>(`/leaderboard?type=${type}`);
+    return this.request<any[]>(`/leaderboard?type=${type}`);
   }
 
   // Achievements
   async getAchievements() {
-    return this.request<import('./types').UserAchievement[]>('/achievements');
+    return this.request<any[]>('/achievements');
   }
 
   // AI Coach
