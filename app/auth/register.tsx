@@ -36,7 +36,7 @@ export default function RegisterScreen() {
       const data = await api.register(email.trim(), username.trim(), password);
       await saveToken(data.token);
       await saveUserData(JSON.stringify(data.user));
-      router.replace('/(tabs)');
+      router.replace('/onboarding');
     } catch (err) {
       if (err instanceof ApiClientError) {
         setError(err.message);

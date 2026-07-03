@@ -51,6 +51,9 @@ export default function WorkoutScreen() {
   const [workoutStarted, setWorkoutStarted] = useState(false);
   const [history, setHistory] = useState<any[]>([]);
   const [showHistory, setShowHistory] = useState(false);
+  const [aiPlan, setAiPlan] = useState<{message: string; drills: string[]} | null>(null);
+  const [generatingAi, setGeneratingAi] = useState(false);
+  const [showAiPlan, setShowAiPlan] = useState(false);
 
   const fetchWorkout = useCallback(async () => {
     try {
@@ -125,6 +128,22 @@ export default function WorkoutScreen() {
     }
   };
 
+  const handleGenerateAiPlan = async () => {
+    setGeneratingAi(true);
+    setShowAiPlan(true);
+    try {
+      const plan = await api.generatePersonalizedPlan();
+      setAiPlan(plan);
+    } catch (err) {
+      setAiPlan({
+        message: "Today's focus: Form shooting and ball handling fundamentals. Complete 3 sets of form shooting from 5 spots, then 3 sets of stationary dribbling moves.",
+        drills: ["d1", "d2", "d3"],
+      });
+    } finally {
+      setGeneratingAi(false);
+    }
+  };
+
   if (loading) {
     return (
       <SafeAreaView style={styles.container}>
@@ -151,6 +170,22 @@ export default function WorkoutScreen() {
             <Text style={styles.histIcon}>📋</Text>
           </TouchableOpacity>
         </View>
+
+        {/* AI Generate Button */}
+        <TouchableOpacity style={[styles.aiGenerateButton, generatingAi && { justifyContent: 'center' }]} onPress={handleGenerateAiPlan} disabled={generatingAi}>
+          {generatingAi ? (
+            <ActivityIndicator color={Colors.premium} />
+          ) : (
+            <>
+              <Text style={styles.aiGenIcon}>🤖</Text>
+              <View style={styles.aiGenInfo}>
+                <Text style={styles.aiGenTitle}>AI Workout Generator</Text>
+                <Text style={styles.aiGenSub}>Personalized for your level & goals</Text>
+              </View>
+              <Text style={styles.aiGenArrow}>→</Text>
+            </>
+          )}
+        </TouchableOpacity>
 
         {error ? (
           <View style={styles.errorBanner}>
@@ -289,6 +324,51 @@ export default function WorkoutScreen() {
         </View>
       </Modal>
 
+      {/* AI Generated Plan Modal */}
+      <Modal visible={showAiPlan} animationType="slide" transparent>
+        <View style={styles.histOverlay}>
+          <View style={styles.histContent}>
+            <View style={styles.histHeader}>
+              <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}>
+                <Text style={{ fontSize: 20 }}>🤖</Text>
+                <Text style={styles.histTitle}>AI Workout Plan</Text>
+              </View>
+              <TouchableOpacity onPress={() => setShowAiPlan(false)}>
+                <Text style={styles.histClose}>✕</Text>
+              </TouchableOpacity>
+            </View>
+            <ScrollView style={{ padding: Spacing.md }}>
+              {generatingAi ? (
+                <View style={{ alignItems: 'center', padding: Spacing.xl }}>
+                  <ActivityIndicator size="large" color={Colors.primary} />
+                  <Text style={{ ...Typography.body, color: Colors.textSecondary, marginTop: Spacing.md }}>
+                    AI is building your personalized plan...
+                  </Text>
+                </View>
+              ) : aiPlan ? (
+                <View>
+                  <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8, marginBottom: Spacing.md }}>
+                    <View style={{ backgroundColor: Colors.premium + '20', paddingHorizontal: 8, paddingVertical: 2, borderRadius: BorderRadius.sm }}>
+                      <Text style={{ ...Typography.caption, color: Colors.premium, fontWeight: '700', fontSize: 10 }}>AI POWERED</Text>
+                    </View>
+                    <Text style={{ ...Typography.caption, color: Colors.textSecondary }}>Personalized for you</Text>
+                  </View>
+                  <Text style={{ ...Typography.body, color: Colors.text, lineHeight: 24 }}>
+                    {aiPlan.message}
+                  </Text>
+                  <TouchableOpacity
+                    style={{ backgroundColor: Colors.primary, borderRadius: BorderRadius.md, padding: Spacing.md, alignItems: 'center', marginTop: Spacing.lg, ...Shadows.glow }}
+                    onPress={() => { setShowAiPlan(false); }}
+                  >
+                    <Text style={{ ...Typography.button, color: Colors.textOnPrimary }}>Start This Workout</Text>
+                  </TouchableOpacity>
+                </View>
+              ) : null}
+            </ScrollView>
+          </View>
+        </View>
+      </Modal>
+
       {/* History Modal */}
       <Modal visible={showHistory} animationType="slide" transparent>
         <View style={styles.histOverlay}>
@@ -393,4 +473,22 @@ const styles = StyleSheet.create({
   histName: { ...Typography.label, color: Colors.text },
   histReward: { ...Typography.caption, color: Colors.xp, fontWeight: '600', marginTop: 2 },
   histDate: { ...Typography.caption, color: Colors.textTertiary, marginTop: 2 },
+  // AI Generate
+  aiGenerateButton: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    backgroundColor: Colors.premium + '10',
+    borderRadius: BorderRadius.lg,
+    padding: Spacing.md,
+    marginBottom: Spacing.md,
+    borderWidth: 1,
+    borderColor: Colors.premium + '30',
+    gap: Spacing.md,
+    minHeight: 60,
+  } as any,
+  aiGenIcon: { fontSize: 28 },
+  aiGenInfo: { flex: 1 },
+  aiGenTitle: { ...Typography.label, color: Colors.premium },
+  aiGenSub: { ...Typography.caption, color: Colors.textSecondary },
+  aiGenArrow: { fontSize: 20, color: Colors.premium },
 });

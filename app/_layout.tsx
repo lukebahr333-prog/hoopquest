@@ -46,11 +46,13 @@ export default function RootLayout() {
       >
         <Stack.Screen name="auth/login" options={{ headerShown: false }} />
         <Stack.Screen name="auth/register" options={{ headerShown: false }} />
+        <Stack.Screen name="onboarding" options={{ headerShown: false }} />
         <Stack.Screen name="(tabs)" options={{ headerShown: false }} />
         <Stack.Screen name="premium" options={{ headerShown: false }} />
         <Stack.Screen name="video-analysis" options={{ headerShown: false }} />
         <Stack.Screen name="pick-up-games" options={{ headerShown: false }} />
         <Stack.Screen name="shop" options={{ headerShown: false, presentation: 'modal' }} />
+        <Stack.Screen name="ai-coach" options={{ headerShown: false }} />
       </Stack>
     </SafeAreaProvider>
   );

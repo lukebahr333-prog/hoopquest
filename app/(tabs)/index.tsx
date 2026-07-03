@@ -160,7 +160,7 @@ export default function DashboardScreen() {
             <Text style={styles.actionIcon}>📊</Text>
             <Text style={styles.actionText}>My Progress</Text>
           </TouchableOpacity>
-          <TouchableOpacity style={styles.actionCard}>
+          <TouchableOpacity style={styles.actionCard} onPress={() => router.push('/ai-coach')}>
             <Text style={styles.actionIcon}>🤖</Text>
             <Text style={styles.actionText}>AI Coach</Text>
           </TouchableOpacity>

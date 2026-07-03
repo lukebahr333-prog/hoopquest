@@ -153,14 +153,14 @@ class ApiClient {
 
   // AI Coach
   async getCoachingAdvice(query: string) {
-    return this.request<import('./types').CoachingAdvice>('/ai/coach', {
+    return this.request<{ advice: string }>('/ai/coach', {
       method: 'POST',
       body: { query },
     });
   }
 
   async generatePersonalizedPlan() {
-    return this.request<import('./types').WorkoutPlan>('/ai/workout-plan', {
+    return this.request<{ message: string; drills: string[] }>('/ai/workout-plan', {
       method: 'POST',
     });
   }
